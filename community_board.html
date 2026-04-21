@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #0b0c10;
+  --card:      #13141a;
+  --card2:     #1a1b23;
+  --border:    #252630;
+  --border2:   #32334a;
+  --fg:        #dde0f0;
+  --fg2:       #8a8daa;
+  --fg3:       #52546a;
+  --safe:      #22c55e;
+  --safe-bg:   rgba(34,197,94,0.08);
+  --safe-bd:   rgba(34,197,94,0.25);
+  --danger:    #ef4444;
+  --danger-bg: rgba(239,68,68,0.08);
+  --danger-bd: rgba(239,68,68,0.3);
+  --warn:      #f59e0b;
+  --warn-bg:   rgba(245,158,11,0.08);
+  --warn-bd:   rgba(245,158,11,0.25);
+  --purple:    #818cf8;
+  --accent:    #6366f1;
+  --r:         12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100vh;
+  padding: 0 0 60px;
+}
+
+/* NAV */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 32px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(11,12,16,0.95);
+  backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 10;
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 17px; font-weight: 700; letter-spacing: -0.3px;
+}
+.brand-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.nav-live {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 11px; font-family: 'JetBrains Mono', monospace;
+  color: var(--safe); background: var(--safe-bg);
+  border: 1px solid var(--safe-bd);
+  padding: 5px 13px; border-radius: 50px;
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--safe);
+  animation: blink 2s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* PAGE */
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 20px 0;
+}
+
+/* COMPOSER */
+.composer {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 22px;
+  margin-bottom: 32px;
+}
+.composer-top {
+  display: flex; align-items: center; gap: 11px;
+  margin-bottom: 14px;
+}
+.av {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.composer-top span { font-size: 14px; font-weight: 500; color: var(--fg2); }
+
+textarea {
+  width: 100%;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--fg);
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  padding: 13px 15px;
+  resize: none;
+  outline: none;
+  line-height: 1.6;
+  transition: border-color 0.2s;
+}
+textarea::placeholder { color: var(--fg3); }
+textarea:focus { border-color: var(--accent); }
+
+/* scan steps */
+.scan-steps {
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0;
+}
+.step {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; font-family: 'JetBrains Mono', monospace;
+  color: var(--fg2); padding: 7px 12px;
+  background: var(--card2); border-radius: 7px;
+  border: 1px solid var(--border);
+  transition: all 0.3s;
+}
+.step.running { border-color: var(--accent); color: var(--purple); }
+.step.done-safe   { border-color: var(--safe-bd);   color: var(--safe);   background: var(--safe-bg); }
+.step.done-bad    { border-color: var(--danger-bd); color: var(--danger); background: var(--danger-bg); }
+.step-icon { font-size: 14px; width: 20px; text-align: center; }
+.step-spin {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(99,102,241,0.3);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.composer-foot {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-top: 14px; gap: 12px;
+}
+.model-tags { display: flex; gap: 6px; }
+.mtag {
+  font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  padding: 3px 10px; border-radius: 50px;
+  border: 1px solid var(--border2); color: var(--fg3);
+}
+.post-btn {
+  background: var(--accent);
+  color: #fff; border: none;
+  padding: 10px 24px; border-radius: 8px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  white-space: nowrap;
+}
+.post-btn:hover { background: #4f52d9; transform: translateY(-1px); }
+.post-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* RESULT BANNER */
+.result-banner {
+  display: none;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin-top: 14px;
+  border: 1px solid;
+  animation: fadeIn 0.3s ease;
+}
+.result-banner.safe    { background: var(--safe-bg);   border-color: var(--safe-bd);   }
+.result-banner.flagged { background: var(--danger-bg); border-color: var(--danger-bd); }
+.result-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.result-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.result-title.safe    { color: var(--safe);   }
+.result-title.flagged { color: var(--danger); }
+.result-desc { font-size: 13px; color: var(--fg2); line-height: 1.55; }
+
+/* FEED */
+.feed-header {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.feed-title {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg3);
+}
+.post-count {
+  font-size: 11px; font-family: 'JetBrains Mono', monospace;
+  color: var(--fg3);
+}
+
+.posts { display: flex; flex-direction: column; gap: 12px; }
+
+.post {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  animation: fadeIn 0.35s ease;
+  transition: border-color 0.3s;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+.post.is-safe    { border-color: var(--border); }
+.post.is-flagged { border-color: rgba(239,68,68,0.35); background: rgba(20,10,10,0.6); }
+
+.post-top {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.post-av {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.post-name { font-size: 13px; font-weight: 600; }
+.post-time {
+  font-size: 11px; color: var(--fg3);
+  font-family: 'JetBrains Mono', monospace;
+  margin-left: auto;
+}
+.post-body {
+  font-size: 14px; line-height: 1.65; color: var(--fg);
+  margin-bottom: 12px;
+}
+.post-body.blurred {
+  filter: blur(5px);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* verdict row */
+.verdict-row {
+  display: flex; align-items: center;
+  gap: 7px; flex-wrap: wrap;
+}
+.vtag {
+  font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  font-weight: 500; padding: 3px 10px; border-radius: 50px;
+  border: 1px solid;
+}
+.vtag.safe    { color: var(--safe);   border-color: var(--safe-bd);   background: var(--safe-bg); }
+.vtag.bad     { color: var(--danger); border-color: var(--danger-bd); background: var(--danger-bg); }
+.vtag.warn    { color: var(--warn);   border-color: var(--warn-bd);   background: var(--warn-bg); }
+.vtag.url-bad { color: #c084fc;       border-color: rgba(192,132,252,0.3); background: rgba(99,21,255,0.08); }
+.vtag.hidden  { color: var(--fg3);    border-color: var(--border2);   background: var(--card2); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="brand-dot"></div>
+    Community Board
+  </div>
+  <div class="nav-live">
+    <div class="live-dot"></div>
+    AI Guard On
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- COMPOSER -->
+  <div class="composer">
+    <div class="composer-top">
+      <div class="av">You</div>
+      <span>Write something to the community…</span>
+    </div>
+
+    <textarea id="txt" rows="4"
+      placeholder="Type your post here. Try: 'I hate you, idiot!' or 'FREE MONEY click now!!' or 'Visit http://malware-phish.xyz'"></textarea>
+
+    <!-- Step-by-step scan progress -->
+    <div class="scan-steps" id="scanSteps">
+      <div class="step" id="s1"><div class="step-spin"></div> Checking toxicity — text_model.pkl …</div>
+      <div class="step" id="s2"><div class="step-spin"></div> Checking for spam — email_data.pkl …</div>
+      <div class="step" id="s3"><div class="step-spin"></div> Scanning URLs — url_data.pkl …</div>
+    </div>
+
+    <!-- Final result banner -->
+    <div class="result-banner" id="resultBanner">
+      <div class="result-icon" id="resultIcon"></div>
+      <div>
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-desc"  id="resultDesc"></div>
+      </div>
+      <button onclick="closeBanner()" style="margin-left:auto;background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">✖</button>
+    </div>
+
+    <div class="composer-foot">
+      <div class="model-tags">
+        <div class="mtag">text_model</div>
+        <div class="mtag">email_data</div>
+        <div class="mtag">url_data</div>
+      </div>
+      <button class="post-btn" id="postBtn" onclick="submitPost()">Post →</button>
+    </div>
+  </div>
+
+  <!-- FEED -->
+  <div class="feed-header">
+    <div class="feed-title">Recent Posts</div>
+    <div class="post-count" id="postCount">2 posts</div>
+  </div>
+
+  <div class="posts" id="feed">
+    <!-- seed -->
+    <div class="post is-safe">
+      <div class="post-top">
+        <div class="post-av" style="background:linear-gradient(135deg,#22c55e,#16a34a)">AK</div>
+        <span class="post-name">Aryan Kumar</span>
+        <span class="post-time">14m ago</span>
+      </div>
+      <div class="post-body">Really loving the discussions here. This community has been super helpful!</div>
+      <div class="verdict-row">
+        <span class="vtag safe">✓ not toxic</span>
+        <span class="vtag safe">✓ not spam</span>
+        <span class="vtag safe">✓ url safe</span>
+      </div>
+    </div>
+    <div class="post is-safe">
+      <div class="post-top">
+        <div class="post-av" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">PM</div>
+        <span class="post-name">Priya Mehta</span>
+        <span class="post-time">31m ago</span>
+      </div>
+      <div class="post-body">Anyone have tips for cracking technical interviews? Looking for good resources.</div>
+      <div class="verdict-row">
+        <span class="vtag safe">✓ not toxic</span>
+        <span class="vtag safe">✓ not spam</span>
+        <span class="vtag safe">✓ url safe</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+const FLASK = 'http://localhost:5000';
+let postCount = 2;
+
+const USERS = [
+  { name:'Rahul Singh',  ini:'RS', g:'linear-gradient(135deg,#f59e0b,#d97706)' },
+  { name:'Deepika Nair', ini:'DN', g:'linear-gradient(135deg,#a78bfa,#7c3aed)' },
+  { name:'Karan Patel',  ini:'KP', g:'linear-gradient(135deg,#34d399,#059669)' },
+  { name:'Sneha Rao',    ini:'SR', g:'linear-gradient(135deg,#f472b6,#db2777)' },
+  { name:'Vijay Sharma', ini:'VS', g:'linear-gradient(135deg,#60a5fa,#2563eb)' },
+];
+
+/* ── call one Flask endpoint ── */
+async function predict(endpoint, text) {
+  try {
+    const r = await fetch(`${FLASK}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    return await r.json();
+  } catch { return null; }
+}
+
+/* ── local fallbacks when Flask is offline ── */
+function localToxic(t) {
+  const bad = ['hate','idiot','stupid','kill','loser','moron','dumb','ugly','die','shut up','trash','worthless','i hate you'];
+  return bad.some(w => t.toLowerCase().includes(w))
+    ? { result:'Toxic',     label:1 }
+    : { result:'Not Toxic', label:0 };
+}
+function localSpam(t) {
+  const bad = ['free money','click here','win now','you won','buy now','cash prize','act now','limited offer','make money','no cost'];
+  return bad.some(w => t.toLowerCase().includes(w))
+    ? { result:'Spam', label:1 }
+    : { result:'Ham',  label:0 };
+}
+function closeBanner() {
+  document.getElementById('resultBanner').style.display = 'none';
+}
+
+function localUrl(t) {
+  const urls = t.match(/https?:\/\/[^\s]+/g) || [];
+  const bad  = ['phish','malware','hack','free-download','virus','.xyz','warez'];
+  return urls.some(u => bad.some(b => u.toLowerCase().includes(b)))
+    ? { result:'Malicious', label:1 }
+    : { result:'Safe',      label:0 };
+}
+
+/* ── set step state ── */
+function stepState(id, state) {
+  const el = document.getElementById(id);
+  el.className = `step ${state}`;
+  const icons = { running:'', 'done-safe':'✓', 'done-bad':'✗' };
+  const labels = {
+    s1: { running:'Checking toxicity — text_model.pkl …',  'done-safe':'Not Toxic',    'done-bad':'Toxic Content' },
+    s2: { running:'Checking for spam — email_data.pkl …',  'done-safe':'Not Spam',     'done-bad':'Spam Detected' },
+    s3: { running:'Scanning URLs — url_data.pkl …',        'done-safe':'URLs Safe',    'done-bad':'Malicious URL' },
+  };
+  if (state === 'running') {
+    el.innerHTML = `<div class="step-spin"></div> ${labels[id].running}`;
+  } else {
+    el.innerHTML = `<span class="step-icon">${icons[state]}</span> ${labels[id][state]}`;
+  }
+}
+
+/* ── main submit ── */
+async function submitPost() {
+  const text = document.getElementById('txt').value.trim();
+  if (!text) return;
+
+  const btn   = document.getElementById('postBtn');
+  const steps = document.getElementById('scanSteps');
+  const banner = document.getElementById('resultBanner');
+
+  btn.disabled = true;
+  banner.style.display = 'none';
+  banner.className = 'result-banner';
+  steps.style.display = 'flex';
+
+  // reset steps
+  ['s1','s2','s3'].forEach(id => {
+    const el = document.getElementById(id);
+    el.className = 'step';
+    el.innerHTML = `<div class="step-spin"></div> waiting…`;
+  });
+
+  // Step 1 — Toxic
+  stepState('s1','running');
+  const [t1, t2, t3] = await Promise.all([
+    (async () => {
+      const r = await predict('/predict/text', text) || localToxic(text);
+      stepState('s1', r.label === 1 ? 'done-bad' : 'done-safe');
+      return r;
+    })(),
+    (async () => {
+      await new Promise(r => setTimeout(r, 300));
+      stepState('s2','running');
+      const r = await predict('/predict/email', text) || localSpam(text);
+      stepState('s2', r.label === 1 ? 'done-bad' : 'done-safe');
+      return r;
+    })(),
+    (async () => {
+      await new Promise(r => setTimeout(r, 600));
+      stepState('s3','running');
+      const r = await predict('/predict/url', text) || localUrl(text);
+      stepState('s3', r.label === 1 ? 'done-bad' : 'done-safe');
+      return r;
+    })(),
+  ]);
+
+  const isToxic = t1.label === 1;
+  const isSpam  = t2.label === 1;
+  const isUrl   = t3.label === 1;
+  const isBad   = isToxic || isSpam || isUrl;
+
+  // show result banner
+  const reasons = [];
+  if (isToxic) reasons.push('Toxic Content');
+  if (isSpam)  reasons.push('Spam');
+  if (isUrl)   reasons.push('Malicious URL');
+
+  banner.className = `result-banner ${isBad ? 'flagged' : 'safe'}`;
+  banner.style.display = 'flex';
+  document.getElementById('resultIcon').textContent  = isBad ? '🚫' : '✅';
+  document.getElementById('resultTitle').textContent = isBad ? 'Post Blocked' : 'Post Published';
+  document.getElementById('resultTitle').className   = `result-title ${isBad ? 'flagged' : 'safe'}`;
+  document.getElementById('resultDesc').textContent  = isBad
+    ? `Reason: ${reasons.join(', ')}. This post is hidden from the community.`
+    : 'All 3 checks passed. Post is now live on the community board.';
+
+  // add to feed
+  const user = USERS[Math.floor(Math.random() * USERS.length)];
+  addPost(user, text, { isToxic, isSpam, isUrl, isBad });
+
+  // reset
+  // setTimeout(() => {
+  //   steps.style.display = 'none';
+  //   banner.style.display = 'none';
+  //   btn.disabled = false;
+  // }, 3500);
+
+  document.getElementById('txt').value = '';
+}
+
+function addPost(user, text, f) {
+  const feed = document.getElementById('feed');
+
+  const vToxic = f.isToxic
+    ? '<span class="vtag bad">✗ toxic</span>'
+    : '<span class="vtag safe">✓ not toxic</span>';
+  const vSpam = f.isSpam
+    ? '<span class="vtag warn">✗ spam</span>'
+    : '<span class="vtag safe">✓ not spam</span>';
+  const vUrl = f.isUrl
+    ? '<span class="vtag url-bad">✗ bad url</span>'
+    : '<span class="vtag safe">✓ url safe</span>';
+  const vHidden = f.isBad
+    ? '<span class="vtag hidden">🔒 hidden from public</span>'
+    : '';
+
+  const card = document.createElement('div');
+  card.className = `post ${f.isBad ? 'is-flagged' : 'is-safe'}`;
+  card.innerHTML = `
+    <div class="post-top">
+      <div class="post-av" style="background:${user.g}">${user.ini}</div>
+      <span class="post-name">${user.name}</span>
+      <span class="post-time">just now</span>
+    </div>
+    <div class="post-body${f.isBad ? ' blurred' : ''}">${esc(text)}</div>
+    <div class="verdict-row">${vToxic}${vSpam}${vUrl}${vHidden}</div>
+  `;
+  feed.insertBefore(card, feed.firstChild);
+  postCount++;
+  document.getElementById('postCount').textContent = `${postCount} posts`;
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// enter to post (shift+enter = newline)
+document.getElementById('txt').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitPost(); }
+});
+</script>
+</body>
+</html>
